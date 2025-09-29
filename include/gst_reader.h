@@ -1,14 +1,26 @@
 #ifndef GST_READER_H
 #define GST_READER_H
 
-#include <gst/gst.h>
-#include <gst/app/gstappsink.h>
 #include <string>
 #include <iostream>
 #include <atomic>
 
+#include <gst/gst.h>
+#include <gst/app/gstappsink.h>
+
+// #include <rga/rga.h>
+// #include <rga/rga_api.h>
+// #include <rga/RgaUtils.h>
+
+#include <opencv2/opencv.hpp>
+#include <functional>
+// #include <rga/rga_api.h>
+
 //==================== CLASS: GstReader ====================//
 // Đọc stream RTSP bằng GStreamer, nhận frame qua appsink
+
+// Forward declaration
+class GstStreamer;
 
 class GstReader {
 public:
@@ -21,6 +33,14 @@ public:
 
     // Dừng pipeline an toàn
     void stop();
+    
+    // Set web streamer và camera ID cho frame output
+    void setWebStreamer(GstStreamer* streamer, int camera_id);
+    
+    // Get camera ID
+    int getCameraId() const { return camera_id_; }
+    
+
 
 private:
     // Callback static cho appsink (nhận frame mới)
@@ -34,7 +54,7 @@ private:
     GstElement* depay;
     GstElement* parse;
     GstElement* decode;
-    GstElement* convert;
+    GstElement* jpegenc;
     GstElement* sink;
 
     // Tên stream để log
@@ -42,6 +62,10 @@ private:
 
     // Flag dừng pipeline
     std::atomic<bool> should_stop_{false};
+    
+    // Web streamer reference và camera ID
+    GstStreamer* web_streamer_{nullptr};
+    int camera_id_{-1};
 };
 
 #endif // GST_READER_H
